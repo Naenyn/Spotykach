@@ -290,7 +290,7 @@ void CoreUI::_process_gate_out(const Deck::Ref ref)
 PitchTarget CoreUI::_pitch_target(const Deck::Ref ref)
 {
     auto& deck = _core.deck(ref);
-    auto requested = _touched.test(Spot) && !_touched.test(Alt)
+    auto requested = _tap_hold.passed() && !_touched.test(Alt)
         && !_touched.test(ref == Deck::A ? FluxA : FluxB)
         && !_touched.test(ref == Deck::A ? GritA : GritB)
         && deck.mode() == Mode::Drift;
@@ -311,7 +311,7 @@ void CoreUI::_process_ui_queue()
     int* changing_id_b = &(_changing_value_id[Deck::B]);
 
     std::array<PitchTarget, Deck::Count> targets;
-    // Spot can be released without a pot event.
+    // Tap can be released without a pot event.
     for (auto ref: { Deck::A, Deck::B }) {
         auto pot = ref == Deck::A ? Hardware::CTRL_PITCH_A : Hardware::CTRL_PITCH_B;
         targets[ref] = _pitch_target(ref);
@@ -398,6 +398,7 @@ void CoreUI::_process_ui_queue()
                     auto thresh = is_alt_touched ? .1f : MValue::kDefaultTreshold;
                     _speed[ref].process(val, edit_pitch, changing_id, thresh);
                     if (targets[ref] == PitchTarget::Direction) {
+                        *changing_id = kDirectionValueId[ref];
                         auto& direction = _core.deck(ref).voxs().grain_direction();
                         if (_direction_pickup[ref].move(val, direction.follow())) direction.set_knob(val);
                     }
