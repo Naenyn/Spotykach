@@ -339,7 +339,7 @@ void CoreUI::_draw_ring(const Deck::Ref ref)
         ring.set_updated();
         return;
     }
-    if (_pitch_target(ref) == PitchTarget::Direction) {
+    if (_pitch_target(ref) == PitchTarget::Direction && _changing_value_id[ref] == kDirectionValueId[ref]) {
         auto count = Hardware::kNumLedsPerRing;
         auto target = deck.voxs().grain_direction().follow();
         auto follow = std::round(target * count);

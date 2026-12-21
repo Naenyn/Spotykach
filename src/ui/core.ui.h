@@ -110,6 +110,9 @@ private:
     void _draw_alt(const Deck::Ref);
 
     std::array<DirectionPickup, Deck::Count> _direction_pickup;
+    // Set in _changing_value_id while Tap + Pitch sets the direction, so only then
+    // the ring shows it. MValue ids are positive.
+    static constexpr std::array<int, Deck::Count> kDirectionValueId { -1, -2 };
     std::array<uint32_t, Deck::Count> _opposite_start{};
     std::bitset<Deck::Count> _opposite_lit;
 
@@ -257,7 +260,7 @@ private:
     TimeInterval<1000/*ms*/> _value_display_timeout;
 
     enum Touched: uint8_t {
-        Spot,
+        Shift,
         Alt,
         FluxA,
         GritA,
